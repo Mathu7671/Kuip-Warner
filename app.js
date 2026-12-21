@@ -27,7 +27,9 @@ function kaart(e, groot) {
   return li;
 }
 
-fetch("data/events.json").then(r => r.json()).then(events => {
+Promise.all(["data/matches.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
+  .then(lijsten => {
+  const events = lijsten.flat();
   const komend = events.filter(e => new Date(e.start) > Date.now())
                        .sort((a, b) => new Date(a.start) - new Date(b.start));
   const volgende = document.getElementById("volgende");

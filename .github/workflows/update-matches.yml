@@ -1,0 +1,23 @@
+name: Wedstrijden bijwerken
+on:
+  schedule:
+    - cron: "0 3 * * *"   # elke nacht
+  workflow_dispatch:       # of met de hand starten
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/fetch-matches.mjs
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+      - name: Opslaan als er iets veranderd is
+        run: |
+          git config user.name "kuip-warner-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/matches.json
+          git diff --staged --quiet || (git commit -m "Wedstrijden bijgewerkt" && git push)
