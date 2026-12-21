@@ -60,6 +60,13 @@ function el(tag, klasse, tekst) {
   return n;
 }
 
+// Heeft iemand op zijn telefoon of computer "minder beweging" aanstaan?
+const minderBeweging = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Dingen die elke minuut bijgewerkt worden zonder de hele kaart opnieuw te tekenen.
+// Zo spelen de animaties niet elke minuut opnieuw af.
+let bijwerkers = [];
+
 function tijdlijn(e) {
   const b = blokken(e);
   const begin = b[0].van;
@@ -67,21 +74,25 @@ function tijdlijn(e) {
   const plek = t => `${(t - begin) / (eind - begin) * 100}%`; // tijdstip -> plek op de balk
 
   const doos = el("div", "tijdlijn");
-  doos.append(el("p", "nu-zin", nuZin(b)));
+  const zin = el("p", "nu-zin");
 
   const balk = el("div", "balk");
   balk.setAttribute("aria-hidden", "true"); // de legenda eronder vertelt hetzelfde in tekst
+  const rij = el("div", "blokken"); // apart van de streep, want deze rij schuift in beeld
   for (const blok of b) {
     const vak = el("span", `blok ${blok.soort}`);
     vak.style.flexGrow = (blok.tot - blok.van) / MINUUT; // breedte = duur
-    balk.append(vak);
+    rij.append(vak);
   }
-  const nu = Date.now();
-  if (nu >= begin && nu <= eind) {
-    const streep = el("span", "nu-streep");
-    streep.style.left = plek(nu);
-    balk.append(streep);
-  }
+  const streep = el("span", "nu-streep");
+  balk.append(rij, streep);
+
+  bijwerkers.push(() => {
+    const nu = Date.now();
+    zin.textContent = nuZin(b);
+    streep.hidden = nu < begin || nu > eind;
+    streep.style.left = plek(nu); // de CSS laat hem er zacht naartoe glijden
+  });
 
   const uren = el("div", "uren");
   uren.setAttribute("aria-hidden", "true");
@@ -108,7 +119,7 @@ function tijdlijn(e) {
     legenda.append(regel);
   }
 
-  doos.append(balk, uren, legenda);
+  doos.append(zin, balk, uren, legenda);
   return doos;
 }
 
@@ -137,13 +148,54 @@ function soortVan(e, competitie = "") {
 
 const locatieLetOp = () => el("p", "let-op", "Let op: de locatie is nog niet bevestigd (misschien niet in De Kuip).");
 
+// Zet de afteltekst neer; elk cijfer is een strook 0 t/m 9 die naar het juiste cijfer rolt
+function zetAftellen(p, tekst) {
+  if (p.dataset.tekst === tekst) return;
+  const vorm = t => (t ?? "").replace(/\d/g, "0");
+  if (vorm(p.dataset.tekst) !== vorm(tekst)) {
+    const beeld = el("span");
+    beeld.setAttribute("aria-hidden", "true");
+    for (const teken of tekst) {
+      if (/\d/.test(teken)) {
+        const cijfer = el("span", "cijfer");
+        cijfer.append(el("span", "strook", "0\n1\n2\n3\n4\n5\n6\n7\n8\n9"));
+        beeld.append(cijfer);
+      } else beeld.append(teken);
+    }
+    p.replaceChildren(beeld, el("span", "voorlezen")); // schermlezers krijgen de gewone tekst
+  }
+  p.dataset.tekst = tekst;
+  p.querySelector(".voorlezen").textContent = tekst;
+  const cijfers = tekst.match(/\d/g) ?? [];
+  p.offsetHeight; // eerst op 0 laten tekenen, anders valt er niets te rollen
+  p.querySelectorAll(".strook").forEach((strook, i) => strook.style.setProperty("--cijfer", cijfers[i]));
+}
+
+// Laat een <details> zacht open en dicht gaan. De class "uit" regelt de hoogte in style.css.
+function klapZacht(details, kop, inhoud) {
+  details.addEventListener("toggle", () => {
+    details.offsetHeight; // eerst dicht tekenen, dan pas uitklappen
+    details.classList.toggle("uit", details.open);
+  });
+  kop.addEventListener("click", klik => {
+    if (!details.open || minderBeweging.matches) return; // gewoon door de browser laten doen
+    klik.preventDefault(); // bij dichtklappen eerst de animatie, dan pas echt sluiten
+    details.classList.toggle("uit");
+  });
+  inhoud.addEventListener("transitionend", einde => {
+    if (einde.target === inhoud && !details.classList.contains("uit")) details.open = false;
+  });
+}
+
 // Grote kaart voor de eerstvolgende wedstrijd
 function groteKaart(e) {
   const { titel, competitie = e.competitie, teams } = ontleed(e.naam);
   const soort = soortVan(e, competitie);
   const kaart = el("article", `kaart groot ${soort.tint}`);
   if (soort.naam) kaart.append(el("p", "soort", soort.naam));
-  kaart.append(el("p", "aftellen", aftellen(e.start)));
+  const teller = el("p", "aftellen");
+  kaart.append(teller);
+  bijwerkers.push(() => zetAftellen(teller, aftellen(e.start)));
 
   const midden = el("div", "midden");
   if (e.tijdOnzeker) {
@@ -168,17 +220,24 @@ function regel(e) {
   const { titel, competitie = e.competitie } = ontleed(e.naam);
   const soort = soortVan(e, competitie);
   const kop = el("summary", "regel-kop");
+  const soortNaam = el("span", "schuif soort-schuif");
+  soortNaam.append(el("span", "soort", soort.naam));
   kop.append(
-    el("span", "soort", soort.naam), // pas zichtbaar als de regel open is (zie style.css)
+    soortNaam, // pas zichtbaar als de regel open is (zie style.css)
     el("span", "regel-datum", datum(e.start)),
     el("span", "regel-naam", titel),
     el("span", e.tijdOnzeker ? "regel-onbekend" : "regel-tijd", e.tijdOnzeker ? "tijd nog niet bevestigd" : tijd(e.start)),
   );
 
+  const binnen = el("div");
+  if (e.onzeker) binnen.append(locatieLetOp());
+  if (!e.tijdOnzeker) binnen.append(tijdlijn(e)); // zonder aanvangstijd geen balk
+  const inhoud = el("div", "schuif");
+  inhoud.append(binnen);
+
   const details = el("details");
-  details.append(kop);
-  if (e.onzeker) details.append(locatieLetOp());
-  if (!e.tijdOnzeker) details.append(tijdlijn(e)); // zonder aanvangstijd geen balk
+  details.append(kop, inhoud);
+  klapZacht(details, kop, inhoud);
 
   const li = el("li", `kaart regel ${soort.tint}`);
   li.append(details);
@@ -191,18 +250,16 @@ let eerste = null;
 
 function teken() {
   const komend = events.filter(e => !isVoorbij(e));
-  const volgende = document.getElementById("volgende");
-  if (!komend.length) {
-    volgende.textContent = "Geen evenementen gepland.";
-    document.getElementById("lijst").replaceChildren();
-    return;
-  }
-  volgende.replaceChildren(groteKaart(komend[0]));
-  // De lijst alleen opnieuw tekenen als er een wedstrijd doorschuift, zodat opengeklapte regels open blijven
-  if (komend[0] !== eerste) {
+  // Alleen opnieuw tekenen als er een wedstrijd doorschuift, zodat opengeklapte regels open blijven
+  if (!komend.length || komend[0] !== eerste) {
     eerste = komend[0];
-    document.getElementById("lijst").replaceChildren(...komend.slice(1).map(regel));
+    bijwerkers = [];
+    const kaarten = komend.map((e, i) => i === 0 ? groteKaart(e) : regel(e));
+    kaarten.forEach((kaart, i) => kaart.style.setProperty("--nr", i)); // om de beurt in beeld
+    document.getElementById("volgende").replaceChildren(kaarten[0] ?? "Geen evenementen gepland.");
+    document.getElementById("lijst").replaceChildren(...kaarten.slice(1));
   }
+  bijwerkers.forEach(werkBij => werkBij());
 }
 
 Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
