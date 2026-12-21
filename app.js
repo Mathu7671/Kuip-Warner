@@ -1,0 +1,37 @@
+// Rekent per evenement de drukke tijdvakken uit (vuistregels uit het plan).
+const UUR = 60 * 60 * 1000;
+
+function drukteTijden(start, soort) {
+  const aftrap = new Date(start);
+  // Vooraf: 2 uur voor aftrap tot aftrap
+  const voor = { van: new Date(aftrap - 2 * UUR), tot: aftrap };
+  // Na afloop: aftrap + 1u55 tot 1 uur daarna (concert: ruwweg 3 uur)
+  const duur = soort === "concert" ? 3 * UUR : 1.9167 * UUR;
+  const eind = new Date(aftrap.getTime() + duur);
+  const na = { van: eind, tot: new Date(eind.getTime() + UUR) };
+  return { voor, na };
+}
+
+const tijd = d => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+const dag = d => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+
+function kaart(e, groot) {
+  const t = drukteTijden(e.start, e.soort);
+  const li = document.createElement(groot ? "div" : "li");
+  li.className = "kaart" + (groot ? " groot" : "");
+  li.innerHTML = `<strong></strong><br><span class="dag"></span><br>
+    Druk vooraf: <span class="druk">${tijd(t.voor.van)}–${tijd(t.voor.tot)}</span><br>
+    Druk na afloop: <span class="druk">${tijd(t.na.van)}–${tijd(t.na.tot)}</span>`;
+  li.querySelector("strong").textContent = e.naam;
+  li.querySelector(".dag").textContent = dag(new Date(e.start)) + ", aftrap " + tijd(new Date(e.start));
+  return li;
+}
+
+fetch("data/events.json").then(r => r.json()).then(events => {
+  const komend = events.filter(e => new Date(e.start) > Date.now())
+                       .sort((a, b) => new Date(a.start) - new Date(b.start));
+  const volgende = document.getElementById("volgende");
+  if (!komend.length) { volgende.textContent = "Geen evenementen gepland."; return; }
+  volgende.appendChild(kaart(komend[0], true));
+  komend.slice(1).forEach(e => document.getElementById("lijst").appendChild(kaart(e, false)));
+});

@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
+header { background: #d00; color: #fff; padding: 1rem; }
+header h1 { margin: 0; }
+main { max-width: 600px; margin: 0 auto; padding: 1rem; }
+.kaart { background: #fff; border-radius: 8px; padding: 1rem; margin-bottom: .75rem; }
+.groot { border-left: 6px solid #d00; }
+.druk { color: #b00; font-weight: bold; }
+ul { list-style: none; padding: 0; }
