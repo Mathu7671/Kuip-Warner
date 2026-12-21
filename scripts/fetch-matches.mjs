@@ -1,4 +1,4 @@
-// Haalt de komende Eredivisie-wedstrijden van Feyenoord op en bewaart de thuiswedstrijden.
+// Haalt de komende Eredivisie- en Champions League-wedstrijden van Feyenoord op en bewaart de thuiswedstrijden.
 // De API-sleutel komt uit de omgevingsvariabele FOOTBALL_DATA_KEY (nooit in de code zetten!).
 import { writeFile } from "node:fs/promises";
 
@@ -6,7 +6,7 @@ const KEY = process.env.FOOTBALL_DATA_KEY;
 if (!KEY) { console.error("FOOTBALL_DATA_KEY ontbreekt"); process.exit(1); }
 
 const FEYENOORD = 675;
-const url = `https://api.football-data.org/v4/teams/${FEYENOORD}/matches?competitions=DED&status=SCHEDULED,TIMED`;
+const url = `https://api.football-data.org/v4/teams/${FEYENOORD}/matches?competitions=DED,CL&status=SCHEDULED,TIMED`;
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
