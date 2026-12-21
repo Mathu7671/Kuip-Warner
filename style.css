@@ -30,6 +30,17 @@ ul { list-style: none; padding: 0; margin: 0; }
 .competitie { margin: .6rem 0 0; text-align: center; font-size: .85rem; color: var(--zacht); }
 .let-op { margin: .6rem 0 0; font-size: .85rem; text-align: center; color: var(--zacht); }
 
+/* Soort wedstrijd: lichte tint met donkere tekst, zodat het niet op de drukkleuren lijkt */
+.soort { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.4; background: #ebe6de; color: #5a524b; }
+.soort.eredivisie { background: #ebe3d6; color: #65543f; }
+.soort.cl { background: #e4deee; color: #55467a; }
+.soort.el { background: #f3dfe8; color: #7d3f5c; }
+.soort.conference { background: #d9ebe9; color: #2b5f5e; }
+.soort.beker { background: #ecebc9; color: #5a5722; }
+.soort.oranje-elftal { background: #fbe1cd; color: #87471a; }
+.soort-regel { margin: .7rem 0 0; text-align: center; }
+.soort-regel:empty { display: none; }
+
 /* Tijdlijn: dunne balk, de nu-streep steekt er boven en onder uit */
 .tijdlijn { margin-top: 1.4rem; }
 .nu-zin { margin: 0 0 1.1rem; text-align: center; font-weight: 600; }
@@ -56,10 +67,11 @@ ul { list-style: none; padding: 0; margin: 0; }
 .regel:only-child { border-radius: 16px; }
 .regel > .let-op, .regel > .competitie, details[open] { padding-bottom: 1.1rem; }
 details .tijdlijn { margin-top: .6rem; }
-.regel-kop { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: center; gap: .5rem; min-height: 3.1rem; }
+.regel-kop { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: center; gap: .5rem; min-height: 3.1rem; padding: .55rem 0; }
 summary.regel-kop { cursor: pointer; list-style: none; }
 summary.regel-kop::-webkit-details-marker { display: none; }
 .regel-datum { color: var(--zacht); font-size: .85rem; }
+.regel-naam .soort { display: block; width: fit-content; margin-top: .2rem; }
 .regel-naam { font-size: .95rem; font-weight: 600; }
 .regel-tijd { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Pijltje van twee randen, draait om bij openklappen */

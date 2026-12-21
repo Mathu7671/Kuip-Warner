@@ -118,11 +118,29 @@ function ontleed(naam) {
   return { titel, competitie, teams: titel.split(" - ") };
 }
 
+// Soort wedstrijd: [herkennen aan, tekst op het label, class voor de tint in style.css]
+const SOORTEN = [
+  [/champions league/i, "Champions League", "cl"],
+  [/europa league/i, "Europa League", "el"],
+  [/conference league/i, "Conference League", "conference"],
+  [/beker|cup/i, "Beker", "beker"],
+  [/eredivisie/i, "Eredivisie", "eredivisie"],
+  [/friendl/i, "Oefenwedstrijd", ""],
+];
+
+function soortLabel(e, competitie = "") {
+  if (e.soort === "interland") return el("span", "soort oranje-elftal", "Oranje");
+  if (e.soort === "concert") return el("span", "soort", "Concert");
+  const gevonden = SOORTEN.find(([patroon]) => patroon.test(competitie));
+  if (gevonden) return el("span", `soort ${gevonden[2]}`.trim(), gevonden[1]);
+  return competitie ? el("span", "soort", competitie) : ""; // onbekend: neutrale tint
+}
+
 const locatieLetOp = () => el("p", "let-op", "Let op: de locatie is nog niet bevestigd (misschien niet in De Kuip).");
 
 // Grote kaart voor de eerstvolgende wedstrijd
 function groteKaart(e) {
-  const { titel, competitie, teams } = ontleed(e.naam);
+  const { titel, competitie = e.competitie, teams } = ontleed(e.naam);
   const kaart = el("article", "kaart groot");
   kaart.append(el("p", "aftellen", aftellen(e.start)));
 
@@ -139,7 +157,11 @@ function groteKaart(e) {
   else kop.append(el("span", "team", titel), midden);
   kaart.append(kop);
 
-  if (competitie) kaart.append(el("p", "competitie", competitie));
+  const soort = el("p", "soort-regel");
+  soort.append(soortLabel(e, competitie));
+  kaart.append(soort);
+  // Bij Oranje zegt het label niet welk toernooi het is, dus dat staat eronder
+  if (competitie && e.soort === "interland") kaart.append(el("p", "competitie", competitie));
   if (e.onzeker) kaart.append(locatieLetOp());
   if (!e.tijdOnzeker) kaart.append(tijdlijn(e));
   return kaart;
@@ -147,16 +169,18 @@ function groteKaart(e) {
 
 // Compacte regel voor latere wedstrijden. <details> klapt vanzelf open als je erop tikt.
 function regel(e) {
-  const { titel, competitie } = ontleed(e.naam);
+  const { titel, competitie = e.competitie } = ontleed(e.naam);
   const li = el("li", "kaart regel");
   const kop = el(e.tijdOnzeker ? "div" : "summary", "regel-kop");
+  const naam = el("span", "regel-naam", titel);
+  naam.append(soortLabel(e, competitie));
   kop.append(
     el("span", "regel-datum", datum(e.start)),
-    el("span", "regel-naam", titel),
+    naam,
     el("span", e.tijdOnzeker ? "regel-onbekend" : "regel-tijd", e.tijdOnzeker ? "tijd nog niet bevestigd" : tijd(e.start)),
   );
   const extra = [];
-  if (competitie) extra.push(el("p", "competitie", competitie));
+  if (competitie && e.soort === "interland") extra.push(el("p", "competitie", competitie));
   if (e.onzeker) extra.push(locatieLetOp());
 
   if (e.tijdOnzeker) {
