@@ -12,8 +12,8 @@ function drukteTijden(start, soort) {
   return { voor, na };
 }
 
-const tijd = d => d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-const dag = d => d.toLocaleDateString("nl-NL", { weekday: "long", day: "numeric", month: "long" });
+const tijd = d => d.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+const dag = d => d.toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "long", day: "numeric", month: "long" });
 
 function kaart(e, groot) {
   const t = drukteTijden(e.start, e.soort);
