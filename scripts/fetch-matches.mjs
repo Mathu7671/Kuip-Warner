@@ -37,6 +37,7 @@ const matches = data.matches
     naam: `${m.homeTeam.shortName ?? m.homeTeam.name} - ${m.awayTeam.shortName ?? m.awayTeam.name}`,
     start: m.utcDate,
     soort: "wedstrijd",
+    competitie: m.competition.code === "CL" ? "Champions League" : "Eredivisie", // we vragen alleen DED en CL op
     // 00:00 UTC / status SCHEDULED = nog geen aanvangstijd vastgesteld (voorlopige datum)
     ...(m.status === "SCHEDULED" || m.utcDate.endsWith("T00:00:00Z") ? { tijdOnzeker: true } : {}),
   }));
