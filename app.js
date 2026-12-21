@@ -19,12 +19,14 @@ function kaart(e, groot) {
   const t = drukteTijden(e.start, e.soort);
   const li = document.createElement(groot ? "div" : "li");
   li.className = "kaart" + (groot ? " groot" : "");
-  li.innerHTML = `<strong></strong><br><span class="dag"></span><br>
-    Druk vooraf: <span class="druk">${tijd(t.voor.van)}–${tijd(t.voor.tot)}</span><br>
+  const drukte = e.tijdOnzeker ? "" : `Druk vooraf: <span class="druk">${tijd(t.voor.van)}–${tijd(t.voor.tot)}</span><br>
     Druk na afloop: <span class="druk">${tijd(t.na.van)}–${tijd(t.na.tot)}</span>`;
+  li.innerHTML = `<strong></strong><br><span class="dag"></span><br>${drukte}`;
   li.querySelector("strong").textContent = e.naam;
   if (e.onzeker) li.insertAdjacentHTML("beforeend", '<br><em>Let op: de locatie is nog niet bevestigd (misschien niet in De Kuip).</em>');
-  li.querySelector(".dag").textContent = dag(new Date(e.start)) + ", aftrap " + tijd(new Date(e.start));
+  li.querySelector(".dag").textContent = e.tijdOnzeker
+    ? dag(new Date(e.start)) + " (aanvangstijd nog niet vastgesteld, drukte volgt)"
+    : dag(new Date(e.start)) + ", aftrap " + tijd(new Date(e.start));
   return li;
 }
 
