@@ -81,6 +81,9 @@ summary.regel-kop::-webkit-details-marker { display: none; }
 details.uit :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg); }
 .regel-onbekend { font-size: .75rem; color: var(--zacht); text-align: right; max-width: 6.5rem; }
 
+/* Onderaan de pagina */
+footer { padding: .5rem 1rem 1.75rem; text-align: center; font-size: .8rem; color: var(--zacht); }
+
 /* ---------- Animaties ---------- */
 /* Kaarten verschijnen één voor één (--nr komt uit app.js) */
 .kaart { animation: verschijn .45s ease-out both; animation-delay: calc(min(var(--nr, 0), 10) * 60ms); }
