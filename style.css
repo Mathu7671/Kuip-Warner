@@ -45,10 +45,11 @@ ul { list-style: none; padding: 0; margin: 0; }
 /* Tijdlijn: dunne balk, de nu-streep steekt er boven en onder uit */
 .tijdlijn { margin-top: 1.4rem; }
 .nu-zin { margin: 0 0 1.1rem; text-align: center; font-weight: 600; }
-.balk { position: relative; display: flex; gap: 2px; height: 10px; }
+.balk { position: relative; height: 10px; }
+.blokken { display: flex; gap: 2px; height: 100%; }
 .blok { flex: 0 1 0; min-width: 0; }
 .blok:first-child { border-radius: 5px 0 0 5px; }
-.balk .blok:nth-child(6) { border-radius: 0 5px 5px 0; }
+.blok:last-child { border-radius: 0 5px 5px 0; }
 .groen { background: var(--groen); }
 .rood { background: var(--rood); }
 .blauw { background: var(--blauw); }
@@ -66,16 +67,45 @@ ul { list-style: none; padding: 0; margin: 0; }
 .regel:first-child { border-radius: 16px 16px 0 0; }
 .regel:last-child { border-radius: 0 0 16px 16px; border-bottom-width: 1px; }
 .regel:only-child { border-radius: 16px; }
-details .tijdlijn { margin-top: .6rem; padding-bottom: 1.1rem; }
-.regel-kop { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: center; gap: .5rem; min-height: 3.1rem; padding: .55rem 0; }
+details .tijdlijn { margin-top: 0; padding-top: .6rem; padding-bottom: 1.1rem; }
+.regel-kop { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: center; column-gap: .5rem; min-height: 3.1rem; padding: .55rem 0; }
 summary.regel-kop { cursor: pointer; list-style: none; }
 summary.regel-kop::-webkit-details-marker { display: none; }
-.regel-kop .soort { display: none; }
-details[open] .soort { display: block; grid-column: 1 / -1; margin: 0; }
+.soort-schuif { grid-column: 1 / -1; }
+.regel-kop .soort { margin: 0; }
 .regel-datum { color: var(--zacht); font-size: .85rem; }
 .regel-naam { font-size: .95rem; font-weight: 600; }
 .regel-tijd { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Pijltje van twee randen, draait om bij openklappen */
 :is(.regel-tijd, .regel-onbekend)::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: .55rem; border: solid var(--zacht); border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
-details[open] :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg); }
+details.uit :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg); }
 .regel-onbekend { font-size: .75rem; color: var(--zacht); text-align: right; max-width: 6.5rem; }
+
+/* ---------- Animaties ---------- */
+/* Kaarten verschijnen één voor één (--nr komt uit app.js) */
+.kaart { animation: verschijn .45s ease-out both; animation-delay: calc(min(var(--nr, 0), 10) * 60ms); }
+@keyframes verschijn { from { opacity: 0; transform: translateY(12px); } }
+
+/* Uitklappen: een rij van 0fr naar 1fr groeit vanzelf naar de juiste hoogte */
+.schuif { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease, visibility .32s; }
+.schuif > * { min-height: 0; overflow: hidden; }
+.uit .schuif { grid-template-rows: 1fr; visibility: visible; opacity: 1; }
+:is(.regel-tijd, .regel-onbekend)::after { transition: transform .32s ease; }
+
+/* Balk schuift van links naar rechts in, daarna groeit de nu-streep open op zijn plek (vanuit het midden naar boven en onder) */
+:is(.groot, .uit) .blokken { animation: inschuiven .8s .25s cubic-bezier(.3, 0, .2, 1) backwards; }
+@keyframes inschuiven { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.nu-streep[hidden] { display: none; }
+:is(.groot, .uit) .nu-streep { animation: opengroeien .35s 1s ease-out backwards; }
+@keyframes opengroeien { from { transform: scaleY(0); } }
+
+/* Aftelteller: je ziet steeds één regel van de strook met cijfers */
+.cijfer { display: inline-block; height: 1.3em; overflow: hidden; vertical-align: bottom; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.strook { display: block; white-space: pre; transform: translateY(calc(var(--cijfer, 0) * -1.3em)); transition: transform .9s .2s cubic-bezier(.3, 0, .2, 1); }
+.aftellen { line-height: 1.3; }
+.voorlezen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* "Minder beweging" aan op het apparaat? Dan staat alles meteen op zijn plek */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
