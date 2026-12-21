@@ -31,7 +31,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 
 /* Soort wedstrijd: eigen tint (rand boven op de grote kaart, zachte achtergrond in de lijst) */
 .kaart { --tint: #b9b0a5; position: relative; overflow: hidden; }
-.kaart.eredivisie { --tint: #c2a878; }
+.kaart.eredivisie { --tint: #7ba3cc; }
 .kaart.cl { --tint: #8d7bb5; }
 .kaart.el { --tint: #c48aa6; }
 .kaart.conference { --tint: #6ba6a3; }
