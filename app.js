@@ -24,12 +24,12 @@ function blokken(e) {
   const bijnaOver = eind + UUR;
   const rustig = bijnaOver + 30 * MINUUT;
   return [
-    { soort: "groen", icoon: "✓", label: "Rustig", van: druk - UUR, tot: druk },
-    { soort: "rood", icoon: "🚗", label: "Druk: aankomst", van: druk, tot: start },
-    { soort: "blauw", icoon: concert ? "🎵" : "⚽", label: concert ? "Concert bezig" : "Wedstrijd bezig", van: start, tot: eind },
-    { soort: "rood", icoon: "🚗", label: "Druk: vertrek", van: eind, tot: bijnaOver },
-    { soort: "oranje", icoon: "⏳", label: "Bijna over (schatting)", van: bijnaOver, tot: rustig },
-    { soort: "groen", icoon: "✓", label: "Weer rustig", van: rustig, tot: rustig + UUR },
+    { soort: "groen", label: "Rustig", van: druk - UUR, tot: druk },
+    { soort: "rood", label: "Druk: aankomst", van: druk, tot: start },
+    { soort: "blauw", label: concert ? "Concert bezig" : "Wedstrijd bezig", van: start, tot: eind },
+    { soort: "rood", label: "Druk: vertrek", van: eind, tot: bijnaOver },
+    { soort: "oranje", label: "Bijna over (schatting)", van: bijnaOver, tot: rustig },
+    { soort: "groen", label: "Weer rustig", van: rustig, tot: rustig + UUR },
   ];
 }
 
@@ -72,7 +72,7 @@ function tijdlijn(e) {
   const balk = el("div", "balk");
   balk.setAttribute("aria-hidden", "true"); // de legenda eronder vertelt hetzelfde in tekst
   for (const blok of b) {
-    const vak = el("span", `blok ${blok.soort}`, blok.icoon);
+    const vak = el("span", `blok ${blok.soort}`);
     vak.style.flexGrow = (blok.tot - blok.van) / MINUUT; // breedte = duur
     balk.append(vak);
   }
@@ -102,7 +102,7 @@ function tijdlijn(e) {
     const schatting = blok.soort === "oranje" ? "~" : "";
     regel.append(
       el("span", `stip ${blok.soort}`),
-      el("span", "", `${blok.icoon} ${blok.label}`),
+      el("span", "", blok.label),
       el("span", "van-tot", `${schatting}${tijd(blok.van)}–${schatting}${tijd(blok.tot)}`),
     );
     legenda.append(regel);
