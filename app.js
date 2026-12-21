@@ -118,22 +118,21 @@ function ontleed(naam) {
   return { titel, competitie, teams: titel.split(" - ") };
 }
 
-// Soort wedstrijd: [herkennen aan, tekst op het label, class voor de tint in style.css]
+// Soort wedstrijd: [herkennen aan, naam in beeld, class voor de tint in style.css]
 const SOORTEN = [
   [/champions league/i, "Champions League", "cl"],
   [/europa league/i, "Europa League", "el"],
   [/conference league/i, "Conference League", "conference"],
   [/beker|cup/i, "Beker", "beker"],
   [/eredivisie/i, "Eredivisie", "eredivisie"],
-  [/friendl/i, "Oefenwedstrijd", ""],
+  [/friendl/i, "Oefenwedstrijd", "overig"],
 ];
 
-function soortLabel(e, competitie = "") {
-  if (e.soort === "interland") return el("span", "soort oranje-elftal", "Oranje");
-  if (e.soort === "concert") return el("span", "soort", "Concert");
+function soortVan(e, competitie = "") {
+  if (e.soort === "interland") return { naam: competitie ? `Oranje · ${competitie}` : "Oranje", tint: "oranje-elftal" };
+  if (e.soort === "concert") return { naam: "Concert", tint: "overig" };
   const gevonden = SOORTEN.find(([patroon]) => patroon.test(competitie));
-  if (gevonden) return el("span", `soort ${gevonden[2]}`.trim(), gevonden[1]);
-  return competitie ? el("span", "soort", competitie) : ""; // onbekend: neutrale tint
+  return gevonden ? { naam: gevonden[1], tint: gevonden[2] } : { naam: competitie, tint: "overig" };
 }
 
 const locatieLetOp = () => el("p", "let-op", "Let op: de locatie is nog niet bevestigd (misschien niet in De Kuip).");
@@ -141,7 +140,9 @@ const locatieLetOp = () => el("p", "let-op", "Let op: de locatie is nog niet bev
 // Grote kaart voor de eerstvolgende wedstrijd
 function groteKaart(e) {
   const { titel, competitie = e.competitie, teams } = ontleed(e.naam);
-  const kaart = el("article", "kaart groot");
+  const soort = soortVan(e, competitie);
+  const kaart = el("article", `kaart groot ${soort.tint}`);
+  if (soort.naam) kaart.append(el("p", "soort", soort.naam));
   kaart.append(el("p", "aftellen", aftellen(e.start)));
 
   const midden = el("div", "midden");
@@ -157,11 +158,6 @@ function groteKaart(e) {
   else kop.append(el("span", "team", titel), midden);
   kaart.append(kop);
 
-  const soort = el("p", "soort-regel");
-  soort.append(soortLabel(e, competitie));
-  kaart.append(soort);
-  // Bij Oranje zegt het label niet welk toernooi het is, dus dat staat eronder
-  if (competitie && e.soort === "interland") kaart.append(el("p", "competitie", competitie));
   if (e.onzeker) kaart.append(locatieLetOp());
   if (!e.tijdOnzeker) kaart.append(tijdlijn(e));
   return kaart;
@@ -170,26 +166,22 @@ function groteKaart(e) {
 // Compacte regel voor latere wedstrijden. <details> klapt vanzelf open als je erop tikt.
 function regel(e) {
   const { titel, competitie = e.competitie } = ontleed(e.naam);
-  const li = el("li", "kaart regel");
-  const kop = el(e.tijdOnzeker ? "div" : "summary", "regel-kop");
-  const naam = el("span", "regel-naam", titel);
-  naam.append(soortLabel(e, competitie));
+  const soort = soortVan(e, competitie);
+  const kop = el("summary", "regel-kop");
   kop.append(
+    el("span", "soort", soort.naam), // pas zichtbaar als de regel open is (zie style.css)
     el("span", "regel-datum", datum(e.start)),
-    naam,
+    el("span", "regel-naam", titel),
     el("span", e.tijdOnzeker ? "regel-onbekend" : "regel-tijd", e.tijdOnzeker ? "tijd nog niet bevestigd" : tijd(e.start)),
   );
-  const extra = [];
-  if (competitie && e.soort === "interland") extra.push(el("p", "competitie", competitie));
-  if (e.onzeker) extra.push(locatieLetOp());
 
-  if (e.tijdOnzeker) {
-    li.append(kop, ...extra);
-  } else {
-    const details = el("details");
-    details.append(kop, ...extra, tijdlijn(e));
-    li.append(details);
-  }
+  const details = el("details");
+  details.append(kop);
+  if (e.onzeker) details.append(locatieLetOp());
+  if (!e.tijdOnzeker) details.append(tijdlijn(e)); // zonder aanvangstijd geen balk
+
+  const li = el("li", `kaart regel ${soort.tint}`);
+  li.append(details);
   return li;
 }
 

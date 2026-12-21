@@ -27,19 +27,20 @@ ul { list-style: none; padding: 0; margin: 0; }
 .geen-tijd { font-size: clamp(1rem, 5.2vw, 2rem); }
 .datum { font-size: .95rem; font-weight: 500; color: var(--zacht); }
 .geen-tijd + .datum { font-size: .8rem; max-width: 6rem; margin: 0 auto; }
-.competitie { margin: .6rem 0 0; text-align: center; font-size: .85rem; color: var(--zacht); }
 .let-op { margin: .6rem 0 0; font-size: .85rem; text-align: center; color: var(--zacht); }
 
-/* Soort wedstrijd: lichte tint met donkere tekst, zodat het niet op de drukkleuren lijkt */
-.soort { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 600; line-height: 1.4; background: #ebe6de; color: #5a524b; }
-.soort.eredivisie { background: #ebe3d6; color: #65543f; }
-.soort.cl { background: #e4deee; color: #55467a; }
-.soort.el { background: #f3dfe8; color: #7d3f5c; }
-.soort.conference { background: #d9ebe9; color: #2b5f5e; }
-.soort.beker { background: #ecebc9; color: #5a5722; }
-.soort.oranje-elftal { background: #fbe1cd; color: #87471a; }
-.soort-regel { margin: .7rem 0 0; text-align: center; }
-.soort-regel:empty { display: none; }
+/* Soort wedstrijd: gekleurde rand (boven op de grote kaart, links in de lijst) */
+.kaart { --tint: #b9b0a5; position: relative; overflow: hidden; }
+.kaart.eredivisie { --tint: #c2a878; }
+.kaart.cl { --tint: #8d7bb5; }
+.kaart.el { --tint: #c48aa6; }
+.kaart.conference { --tint: #6ba6a3; }
+.kaart.beker { --tint: #b3ae5c; }
+.kaart.oranje-elftal { --tint: #e2935a; }
+.kaart::before { content: ""; position: absolute; top: 0; left: 0; background: var(--tint); }
+.groot::before { right: 0; height: 6px; }
+.regel::before { bottom: 0; width: 5px; }
+.soort { margin: 0 0 .5rem; font-size: .75rem; color: var(--zacht); }
 
 /* Tijdlijn: dunne balk, de nu-streep steekt er boven en onder uit */
 .tijdlijn { margin-top: 1.4rem; }
@@ -65,16 +66,16 @@ ul { list-style: none; padding: 0; margin: 0; }
 .regel:first-child { border-radius: 16px 16px 0 0; }
 .regel:last-child { border-radius: 0 0 16px 16px; border-bottom-width: 1px; }
 .regel:only-child { border-radius: 16px; }
-.regel > .let-op, .regel > .competitie, details[open] { padding-bottom: 1.1rem; }
-details .tijdlijn { margin-top: .6rem; }
+details .tijdlijn { margin-top: .6rem; padding-bottom: 1.1rem; }
 .regel-kop { display: grid; grid-template-columns: 4.4rem 1fr auto; align-items: center; gap: .5rem; min-height: 3.1rem; padding: .55rem 0; }
 summary.regel-kop { cursor: pointer; list-style: none; }
 summary.regel-kop::-webkit-details-marker { display: none; }
+.regel-kop .soort { display: none; }
+details[open] .soort { display: block; grid-column: 1 / -1; margin: 0; }
 .regel-datum { color: var(--zacht); font-size: .85rem; }
-.regel-naam .soort { display: block; width: fit-content; margin-top: .2rem; }
 .regel-naam { font-size: .95rem; font-weight: 600; }
 .regel-tijd { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Pijltje van twee randen, draait om bij openklappen */
-.regel-tijd::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: .55rem; border: solid var(--zacht); border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
-details[open] .regel-tijd::after { transform: rotate(225deg); }
-.regel-onbekend { font-size: .75rem; color: var(--zacht); text-align: right; max-width: 5.5rem; }
+:is(.regel-tijd, .regel-onbekend)::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: .55rem; border: solid var(--zacht); border-width: 0 1.5px 1.5px 0; transform: translateY(-3px) rotate(45deg); }
+details[open] :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg); }
+.regel-onbekend { font-size: .75rem; color: var(--zacht); text-align: right; max-width: 6.5rem; }
