@@ -29,7 +29,10 @@ const opmaakStrip = s => s.replace(/[^\p{L}\p{N}\s().\-']/gu, "").replace(/\s+/g
 async function agenda(id) {
   const res = await fetch(AGENDA(id));
   if (!res.ok) throw new Error(`FotMob ${id}: ${res.status}`);
-  return parseIcs(await res.text());
+  const events = parseIcs(await res.text());
+  // Een agenda zonder één evenement is verdacht: dan stoppen we liever dan te overschrijven.
+  if (events.length === 0) throw new Error(`FotMob ${id}: lege agenda`);
+  return events;
 }
 
 function isoUit(d) { // 20270110T133000Z -> 2027-01-10T13:30:00Z
