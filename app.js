@@ -91,7 +91,7 @@ function tijdlijn(e) {
     const nu = Date.now();
     zin.textContent = nuZin(b);
     streep.hidden = nu < begin || nu > eind;
-    streep.style.left = plek(nu); // de CSS laat hem er zacht naartoe glijden
+    streep.style.left = plek(nu);
   });
 
   const uren = el("div", "uren");
