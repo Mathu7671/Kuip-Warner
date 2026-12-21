@@ -15,9 +15,10 @@ jobs:
       - run: node scripts/fetch-matches.mjs
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+      - run: node scripts/fetch-fotmob.mjs
       - name: Opslaan als er iets veranderd is
         run: |
           git config user.name "kuip-warner-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add data/matches.json
+          git add data/matches.json data/fotmob.json
           git diff --staged --quiet || (git commit -m "Wedstrijden bijgewerkt" && git push)
