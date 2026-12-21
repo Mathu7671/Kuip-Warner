@@ -23,11 +23,12 @@ function kaart(e, groot) {
     Druk vooraf: <span class="druk">${tijd(t.voor.van)}–${tijd(t.voor.tot)}</span><br>
     Druk na afloop: <span class="druk">${tijd(t.na.van)}–${tijd(t.na.tot)}</span>`;
   li.querySelector("strong").textContent = e.naam;
+  if (e.onzeker) li.insertAdjacentHTML("beforeend", '<br><em>Let op: de locatie is nog niet bevestigd (misschien niet in De Kuip).</em>');
   li.querySelector(".dag").textContent = dag(new Date(e.start)) + ", aftrap " + tijd(new Date(e.start));
   return li;
 }
 
-Promise.all(["data/matches.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
+Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
   .then(lijsten => {
   const events = lijsten.flat();
   const komend = events.filter(e => new Date(e.start) > Date.now())
