@@ -17,32 +17,38 @@
   {
     "naam": "Feyenoord - NEC",
     "start": "2027-02-13T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Telstar",
     "start": "2027-02-20T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Heerenveen",
     "start": "2027-03-06T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Cambuur",
     "start": "2027-03-20T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Sparta",
     "start": "2027-04-24T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Willem II",
     "start": "2027-05-01T00:00:00Z",
-    "soort": "wedstrijd"
+    "soort": "wedstrijd",
+    "tijdOnzeker": true
   },
   {
     "naam": "Feyenoord - Groningen",

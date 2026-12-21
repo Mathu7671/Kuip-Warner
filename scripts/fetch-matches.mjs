@@ -37,7 +37,15 @@ const matches = data.matches
     naam: `${m.homeTeam.shortName ?? m.homeTeam.name} - ${m.awayTeam.shortName ?? m.awayTeam.name}`,
     start: m.utcDate,
     soort: "wedstrijd",
+    // 00:00 UTC / status SCHEDULED = nog geen aanvangstijd vastgesteld (voorlopige datum)
+    ...(m.status === "SCHEDULED" || m.utcDate.endsWith("T00:00:00Z") ? { tijdOnzeker: true } : {}),
   }));
+
+// Veiligheid: een leeg antwoord overschrijft nooit de bestaande gegevens.
+if (matches.length === 0) {
+  console.warn("Geen wedstrijden ontvangen; data/matches.json blijft ongewijzigd.");
+  process.exit(0);
+}
 
 await writeFile("data/matches.json", JSON.stringify(matches, null, 2) + "\n");
 console.log(`${matches.length} thuiswedstrijden opgeslagen`);
