@@ -1,7 +1,7 @@
 /* Alle kleuren op één plek: pas ze hier aan */
 :root {
-  --achtergrond: #f3eee6; --kaart: #fffdf9; --lijn: #e4dccf;
-  --inkt: #2a2522; --zacht: #6f665e; --accent: #8f2a27;
+  --achtergrond: #e9e1d5; --kaart: #fffdf9; --lijn: #ddd3c4;
+  --inkt: #2a2522; --zacht: #675e56; --accent: #8f2a27;
   --groen: #82997a; --rood: #a8483f; --blauw: #48627c; --oranje: #cc9148; --oranje-licht: #ead2a6;
 }
 * { box-sizing: border-box; }
@@ -29,7 +29,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 .geen-tijd + .datum { font-size: .8rem; max-width: 6rem; margin: 0 auto; }
 .let-op { margin: .6rem 0 0; font-size: .85rem; text-align: center; color: var(--zacht); }
 
-/* Soort wedstrijd: gekleurde rand (boven op de grote kaart, links in de lijst) */
+/* Soort wedstrijd: eigen tint (rand boven op de grote kaart, zachte achtergrond in de lijst) */
 .kaart { --tint: #b9b0a5; position: relative; overflow: hidden; }
 .kaart.eredivisie { --tint: #c2a878; }
 .kaart.cl { --tint: #8d7bb5; }
@@ -37,9 +37,9 @@ ul { list-style: none; padding: 0; margin: 0; }
 .kaart.conference { --tint: #6ba6a3; }
 .kaart.beker { --tint: #b3ae5c; }
 .kaart.oranje-elftal { --tint: #e2935a; }
-.kaart::before { content: ""; position: absolute; top: 0; left: 0; background: var(--tint); }
-.groot::before { right: 0; height: 6px; }
-.regel::before { bottom: 0; width: 5px; }
+.groot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: var(--tint); }
+/* Meng 18% tint door de kaartkleur; hoger = sterker */
+.regel { --vlak: color-mix(in srgb, var(--tint) 18%, var(--kaart)); background: var(--vlak); }
 .soort { margin: 0 0 .5rem; font-size: .75rem; color: var(--zacht); }
 
 /* Tijdlijn: dunne balk, de nu-streep steekt er boven en onder uit */
@@ -53,7 +53,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 .rood { background: var(--rood); }
 .blauw { background: var(--blauw); }
 .oranje { background: repeating-linear-gradient(45deg, var(--oranje) 0 3px, var(--oranje-licht) 3px 6px); }
-.nu-streep { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--inkt); box-shadow: 0 0 0 2px var(--kaart); }
+.nu-streep { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--inkt); box-shadow: 0 0 0 2px var(--vlak, var(--kaart)); }
 .uren { position: relative; height: 1.1rem; margin-top: .7rem; font-size: .75rem; color: var(--zacht); font-variant-numeric: tabular-nums; }
 .uren span { position: absolute; transform: translateX(-50%); }
 .legenda { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--lijn); font-size: .88rem; }
