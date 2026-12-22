@@ -8,6 +8,17 @@ const datum = d => new Date(d).toLocaleDateString("nl-NL", { timeZone: ZONE, wee
 // Kalenderdag als 2027-01-10 (en-CA schrijft datums zo); handig om dagen te vergelijken
 const kalenderdag = d => new Date(d).toLocaleDateString("en-CA", { timeZone: ZONE });
 
+// Middernacht aan het begin en het eind van de dag. We lopen per uur, omdat een dag
+// 23 of 25 uur duurt als de klok verzet wordt.
+function dagGrenzen(moment) {
+  const dag = kalenderdag(moment);
+  let begin = Math.floor(moment / UUR) * UUR;
+  let eind = begin + UUR;
+  while (kalenderdag(begin - 1) === dag) begin -= UUR;
+  while (kalenderdag(eind) === dag) eind += UUR;
+  return { begin, eind };
+}
+
 function aftellen(start) {
   const dagen = Math.round((Date.parse(kalenderdag(start)) - Date.parse(kalenderdag(Date.now()))) / (24 * UUR));
   if (dagen <= 0) return "vandaag";
@@ -33,10 +44,11 @@ function blokken(e) {
   ];
 }
 
-// Tot wanneer blijft een evenement in beeld? Zonder aanvangstijd: tot en met de dag zelf.
+// Een evenement blijft de hele dag in beeld, ook als de drukte al voorbij is.
+// Loopt de balk door tot na middernacht (late wedstrijd), dan tot het einde van de balk.
 function isVoorbij(e) {
   if (e.tijdOnzeker) return kalenderdag(e.start) < kalenderdag(Date.now());
-  return blokken(e).at(-1).tot <= Date.now();
+  return Math.max(dagGrenzen(Date.parse(e.start)).eind, blokken(e).at(-1).tot) <= Date.now();
 }
 
 // Eén zin over de situatie op dit moment
@@ -71,6 +83,7 @@ function tijdlijn(e) {
   const b = blokken(e);
   const begin = b[0].van;
   const eind = b.at(-1).tot;
+  const dagBegin = dagGrenzen(Date.parse(e.start)).begin;
   const plek = t => `${(t - begin) / (eind - begin) * 100}%`; // tijdstip -> plek op de balk
 
   const doos = el("div", "tijdlijn");
@@ -90,8 +103,9 @@ function tijdlijn(e) {
   bijwerkers.push(() => {
     const nu = Date.now();
     zin.textContent = nuZin(b);
-    streep.hidden = nu < begin || nu > eind;
-    streep.style.left = plek(nu);
+    // Op de dag zelf wacht de streep aan het begin tot de balk begint, en daarna aan het einde
+    streep.hidden = nu < Math.min(dagBegin, begin);
+    streep.style.left = plek(Math.min(Math.max(nu, begin), eind));
   });
 
   const uren = el("div", "uren");
