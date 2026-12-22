@@ -283,3 +283,8 @@ Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f 
     setInterval(teken, MINUUT); // zo schuift de nu-streep mee
     document.addEventListener("visibilitychange", () => { if (!document.hidden) teken(); });
   });
+
+// ---------- Installeerbaar: service worker aanzetten (zie sw.js) ----------
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(fout => console.warn("Service worker niet gestart:", fout));
+}
