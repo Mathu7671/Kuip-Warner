@@ -57,10 +57,6 @@ ul { list-style: none; padding: 0; margin: 0; }
 .nu-streep { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--inkt); box-shadow: 0 0 0 2px var(--vlak, var(--kaart)); }
 .uren { position: relative; height: 1.1rem; margin-top: .7rem; font-size: .75rem; color: var(--zacht); font-variant-numeric: tabular-nums; }
 .uren span { position: absolute; transform: translateX(-50%); }
-.uren .links { transform: none; }
-.uren .rechts { transform: translateX(-100%); }
-.uren .bijna-rechts { transform: translateX(-65%); }
-@media (max-width: 340px) { .uren { font-size: .65rem; } }
 .legenda { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--lijn); font-size: .88rem; }
 .legenda li { display: flex; align-items: center; gap: .6rem; padding: .22rem 0; }
 .stip { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }

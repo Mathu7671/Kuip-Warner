@@ -27,8 +27,6 @@ function aftellen(start) {
 
 // ---------- Drukte berekenen (vuistregels uit het plan) ----------
 // Geeft de blokken van de tijdlijn terug, op volgorde. Elk blok begint waar het vorige eindigt.
-// Samen beslaan ze de hele speeldag, van 00:00 tot 24:00. Is het na middernacht nog druk,
-// dan loopt de tijdlijn door tot het weer rustig is.
 function blokken(e) {
   const concert = e.soort === "concert";
   const start = Date.parse(e.start);
@@ -36,21 +34,21 @@ function blokken(e) {
   const druk = start - 2 * UUR;
   const bijnaOver = eind + UUR;
   const rustig = bijnaOver + 30 * MINUUT;
-  const dag = dagGrenzen(start);
   return [
-    { soort: "groen", label: "Rustig", van: Math.min(dag.begin, druk), tot: druk },
+    { soort: "groen", label: "Rustig", van: druk - UUR, tot: druk },
     { soort: "rood", label: "Druk: aankomst", van: druk, tot: start },
     { soort: "blauw", label: concert ? "Concert bezig" : "Wedstrijd bezig", van: start, tot: eind },
     { soort: "rood", label: "Druk: vertrek", van: eind, tot: bijnaOver },
     { soort: "oranje", label: "Bijna over (schatting)", van: bijnaOver, tot: rustig },
-    { soort: "groen", label: "Weer rustig", van: rustig, tot: Math.max(dag.eind, rustig) },
+    { soort: "groen", label: "Weer rustig", van: rustig, tot: rustig + UUR },
   ];
 }
 
 // Een evenement blijft de hele dag in beeld, ook als de drukte al voorbij is.
+// Loopt de balk door tot na middernacht (late wedstrijd), dan tot het einde van de balk.
 function isVoorbij(e) {
   if (e.tijdOnzeker) return kalenderdag(e.start) < kalenderdag(Date.now());
-  return blokken(e).at(-1).tot <= Date.now();
+  return Math.max(dagGrenzen(Date.parse(e.start)).eind, blokken(e).at(-1).tot) <= Date.now();
 }
 
 // Eén zin over de situatie op dit moment
@@ -81,28 +79,12 @@ const minderBeweging = matchMedia("(prefers-reduced-motion: reduce)");
 // Zo spelen de animaties niet elke minuut opnieuw af.
 let bijwerkers = [];
 
-// Rustige uren krijgen op de balk hooguit de ruimte van 2 uur. Anders blijft er op een telefoon
-// te weinig over voor de drukte. De nu-streep loopt daar dus langzamer.
-const MAX_RUSTIG = 2 * UUR;
-const breedte = blok => blok.soort === "groen" ? Math.min(blok.tot - blok.van, MAX_RUSTIG) : blok.tot - blok.van;
-
 function tijdlijn(e) {
   const b = blokken(e);
   const begin = b[0].van;
   const eind = b.at(-1).tot;
-  const totaal = b.reduce((som, blok) => som + breedte(blok), 0);
-  // Tijdstip -> plek op de balk: tel de blokken ervoor op, plus het deel van het blok dat al voorbij is
-  const plek = t => {
-    let som = 0;
-    for (const blok of b) {
-      if (t < blok.tot) {
-        som += (t - blok.van) / (blok.tot - blok.van) * breedte(blok);
-        break;
-      }
-      som += breedte(blok);
-    }
-    return `${som / totaal * 100}%`;
-  };
+  const dagBegin = dagGrenzen(Date.parse(e.start)).begin;
+  const plek = t => `${(t - begin) / (eind - begin) * 100}%`; // tijdstip -> plek op de balk
 
   const doos = el("div", "tijdlijn");
   const zin = el("p", "nu-zin");
@@ -110,9 +92,9 @@ function tijdlijn(e) {
   const balk = el("div", "balk");
   balk.setAttribute("aria-hidden", "true"); // de legenda eronder vertelt hetzelfde in tekst
   const rij = el("div", "blokken"); // apart van de streep, want deze rij schuift in beeld
-  for (const blok of b.filter(blok => blok.tot > blok.van)) {
+  for (const blok of b) {
     const vak = el("span", `blok ${blok.soort}`);
-    vak.style.flexGrow = breedte(blok) / MINUUT;
+    vak.style.flexGrow = (blok.tot - blok.van) / MINUUT; // breedte = duur
     rij.append(vak);
   }
   const streep = el("span", "nu-streep");
@@ -121,22 +103,20 @@ function tijdlijn(e) {
   bijwerkers.push(() => {
     const nu = Date.now();
     zin.textContent = nuZin(b);
-    streep.hidden = nu < begin || nu > eind;
-    streep.style.left = plek(nu);
+    // Op de dag zelf wacht de streep aan het begin tot de balk begint, en daarna aan het einde
+    streep.hidden = nu < Math.min(dagBegin, begin);
+    streep.style.left = plek(Math.min(Math.max(nu, begin), eind));
   });
 
   const uren = el("div", "uren");
   uren.setAttribute("aria-hidden", "true");
-  const ruimteVoorEind = breedte(b[5]) >= UUR; // anders staan de laatste twee tijden over elkaar
-  for (const [t, tekst, kant] of [
-    [begin, tijd(begin), "links"],
+  for (const [t, tekst] of [
     [b[1].van, tijd(b[1].van)],
     [b[2].van, tijd(b[2].van)],
     [b[3].van, tijd(b[3].van)],
-    [b[5].van, "~" + tijd(b[5].van), ruimteVoorEind ? "" : "bijna-rechts"],
-    ...(ruimteVoorEind ? [[eind, "24:00", "rechts"]] : []),
+    [b[5].van, "~" + tijd(b[5].van)],
   ]) {
-    const uur = el("span", kant, tekst);
+    const uur = el("span", "", tekst);
     uur.style.left = plek(t);
     uren.append(uur);
   }
