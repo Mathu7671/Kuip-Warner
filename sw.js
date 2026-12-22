@@ -2,9 +2,9 @@
 // Dit script zit tussen de app en het internet. Eerst proberen we het internet, zodat je altijd
 // de nieuwste wedstrijden ziet. Lukt dat niet, dan gebruiken we de laatst bewaarde versie.
 
-const VOORRAAD = "kuip-warner-v1";
+const VOORRAAD = "kuip-warner-v2";
 const BESTANDEN = [
-  "./", "style.css", "app.js", "manifest.webmanifest", "icons/icoon-192.png",
+  "./", "style.css", "app.js", "drukte.mjs", "manifest.webmanifest", "icons/icoon-192.png",
   "data/matches.json", "data/fotmob.json", "data/manual.json",
 ];
 
