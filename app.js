@@ -8,6 +8,17 @@ const datum = d => new Date(d).toLocaleDateString("nl-NL", { timeZone: ZONE, wee
 // Kalenderdag als 2027-01-10 (en-CA schrijft datums zo); handig om dagen te vergelijken
 const kalenderdag = d => new Date(d).toLocaleDateString("en-CA", { timeZone: ZONE });
 
+// Middernacht aan het begin en het eind van de dag. We lopen per uur, omdat een dag
+// 23 of 25 uur duurt als de klok verzet wordt.
+function dagGrenzen(moment) {
+  const dag = kalenderdag(moment);
+  let begin = Math.floor(moment / UUR) * UUR;
+  let eind = begin + UUR;
+  while (kalenderdag(begin - 1) === dag) begin -= UUR;
+  while (kalenderdag(eind) === dag) eind += UUR;
+  return { begin, eind };
+}
+
 function aftellen(start) {
   const dagen = Math.round((Date.parse(kalenderdag(start)) - Date.parse(kalenderdag(Date.now()))) / (24 * UUR));
   if (dagen <= 0) return "vandaag";
@@ -16,6 +27,8 @@ function aftellen(start) {
 
 // ---------- Drukte berekenen (vuistregels uit het plan) ----------
 // Geeft de blokken van de tijdlijn terug, op volgorde. Elk blok begint waar het vorige eindigt.
+// Samen beslaan ze de hele speeldag, van 00:00 tot 24:00. Is het na middernacht nog druk,
+// dan loopt de tijdlijn door tot het weer rustig is.
 function blokken(e) {
   const concert = e.soort === "concert";
   const start = Date.parse(e.start);
@@ -23,17 +36,18 @@ function blokken(e) {
   const druk = start - 2 * UUR;
   const bijnaOver = eind + UUR;
   const rustig = bijnaOver + 30 * MINUUT;
+  const dag = dagGrenzen(start);
   return [
-    { soort: "groen", label: "Rustig", van: druk - UUR, tot: druk },
+    { soort: "groen", label: "Rustig", van: Math.min(dag.begin, druk), tot: druk },
     { soort: "rood", label: "Druk: aankomst", van: druk, tot: start },
     { soort: "blauw", label: concert ? "Concert bezig" : "Wedstrijd bezig", van: start, tot: eind },
     { soort: "rood", label: "Druk: vertrek", van: eind, tot: bijnaOver },
     { soort: "oranje", label: "Bijna over (schatting)", van: bijnaOver, tot: rustig },
-    { soort: "groen", label: "Weer rustig", van: rustig, tot: rustig + UUR },
+    { soort: "groen", label: "Weer rustig", van: rustig, tot: Math.max(dag.eind, rustig) },
   ];
 }
 
-// Tot wanneer blijft een evenement in beeld? Zonder aanvangstijd: tot en met de dag zelf.
+// Een evenement blijft de hele dag in beeld, ook als de drukte al voorbij is.
 function isVoorbij(e) {
   if (e.tijdOnzeker) return kalenderdag(e.start) < kalenderdag(Date.now());
   return blokken(e).at(-1).tot <= Date.now();
@@ -67,11 +81,28 @@ const minderBeweging = matchMedia("(prefers-reduced-motion: reduce)");
 // Zo spelen de animaties niet elke minuut opnieuw af.
 let bijwerkers = [];
 
+// Rustige uren krijgen op de balk hooguit de ruimte van 2 uur. Anders blijft er op een telefoon
+// te weinig over voor de drukte. De nu-streep loopt daar dus langzamer.
+const MAX_RUSTIG = 2 * UUR;
+const breedte = blok => blok.soort === "groen" ? Math.min(blok.tot - blok.van, MAX_RUSTIG) : blok.tot - blok.van;
+
 function tijdlijn(e) {
   const b = blokken(e);
   const begin = b[0].van;
   const eind = b.at(-1).tot;
-  const plek = t => `${(t - begin) / (eind - begin) * 100}%`; // tijdstip -> plek op de balk
+  const totaal = b.reduce((som, blok) => som + breedte(blok), 0);
+  // Tijdstip -> plek op de balk: tel de blokken ervoor op, plus het deel van het blok dat al voorbij is
+  const plek = t => {
+    let som = 0;
+    for (const blok of b) {
+      if (t < blok.tot) {
+        som += (t - blok.van) / (blok.tot - blok.van) * breedte(blok);
+        break;
+      }
+      som += breedte(blok);
+    }
+    return `${som / totaal * 100}%`;
+  };
 
   const doos = el("div", "tijdlijn");
   const zin = el("p", "nu-zin");
@@ -79,9 +110,9 @@ function tijdlijn(e) {
   const balk = el("div", "balk");
   balk.setAttribute("aria-hidden", "true"); // de legenda eronder vertelt hetzelfde in tekst
   const rij = el("div", "blokken"); // apart van de streep, want deze rij schuift in beeld
-  for (const blok of b) {
+  for (const blok of b.filter(blok => blok.tot > blok.van)) {
     const vak = el("span", `blok ${blok.soort}`);
-    vak.style.flexGrow = (blok.tot - blok.van) / MINUUT; // breedte = duur
+    vak.style.flexGrow = breedte(blok) / MINUUT;
     rij.append(vak);
   }
   const streep = el("span", "nu-streep");
@@ -96,13 +127,16 @@ function tijdlijn(e) {
 
   const uren = el("div", "uren");
   uren.setAttribute("aria-hidden", "true");
-  for (const [t, tekst] of [
+  const ruimteVoorEind = breedte(b[5]) >= UUR; // anders staan de laatste twee tijden over elkaar
+  for (const [t, tekst, kant] of [
+    [begin, tijd(begin), "links"],
     [b[1].van, tijd(b[1].van)],
     [b[2].van, tijd(b[2].van)],
     [b[3].van, tijd(b[3].van)],
-    [b[5].van, "~" + tijd(b[5].van)],
+    [b[5].van, "~" + tijd(b[5].van), ruimteVoorEind ? "" : "bijna-rechts"],
+    ...(ruimteVoorEind ? [[eind, "24:00", "rechts"]] : []),
   ]) {
-    const uur = el("span", "", tekst);
+    const uur = el("span", kant, tekst);
     uur.style.left = plek(t);
     uren.append(uur);
   }
