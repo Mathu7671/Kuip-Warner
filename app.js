@@ -1,4 +1,5 @@
 import { MINUUT, UUR, tijd, datum, kalenderdag, dagGrenzen, blokken, ontleed } from "./drukte.mjs";
+import { startMeldingen } from "./aanmelden.mjs";
 
 function aftellen(start) {
   const dagen = Math.round((Date.parse(kalenderdag(start)) - Date.parse(kalenderdag(Date.now()))) / (24 * UUR));
@@ -244,3 +245,4 @@ Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(fout => console.warn("Service worker niet gestart:", fout));
 }
+startMeldingen(document.getElementById("meldingen")).catch(fout => console.warn("Meldingen niet gestart:", fout));
