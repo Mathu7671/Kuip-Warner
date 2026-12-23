@@ -82,6 +82,11 @@ details.uit :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg)
 .regel-onbekend { font-size: .75rem; color: var(--zacht); text-align: right; max-width: 6.5rem; }
 
 /* Onderaan de pagina */
+.meldingen { margin-top: 1.75rem; text-align: center; }
+.meldingen p { margin: 0 0 .7rem; font-size: .9rem; color: var(--zacht); }
+.meldingen button { margin: .25rem; font: inherit; font-weight: 600; padding: .6rem 1.1rem; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent); color: #fbf5ec; cursor: pointer; }
+.meldingen button.stil { background: none; color: var(--accent); }
+.meldingen button:disabled { opacity: .6; cursor: default; }
 footer { padding: .5rem 1rem 1.75rem; text-align: center; font-size: .8rem; color: var(--zacht); }
 
 /* ---------- Animaties ---------- */

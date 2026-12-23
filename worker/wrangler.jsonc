@@ -1,0 +1,11 @@
+{
+  "name": "kuip-warner",
+  "main": "index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/5 * * * *"] }, // elke 5 minuten
+  "vars": { "APP_URL": "https://mathu7671.github.io/Kuip-Warner/" },
+  "durable_objects": { "bindings": [{ "name": "MELDINGEN", "class_name": "Meldingen" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Meldingen"] }]
+}
