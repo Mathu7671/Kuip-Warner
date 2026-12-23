@@ -1,7 +1,7 @@
 // De knop om meldingen aan of uit te zetten op dit apparaat.
 
-// Adres van de Worker (zie worker/). Zolang dit leeg is, blijft de knop verborgen.
-export const WORKER = "";
+// Adres van de Worker (zie worker/). Is dit leeg, dan blijft de knop verborgen.
+export const WORKER = "https://kuip-warner.mathuvan-sinnarajah.workers.dev";
 
 const stuur = async (pad, aanmelding) => {
   const antwoord = await fetch(`${WORKER}/${pad}`, {
