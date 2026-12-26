@@ -233,16 +233,15 @@ function teken() {
   bijwerkers.forEach(werkBij => werkBij());
 }
 
-Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
+const meldingenVak = document.getElementById("meldingen");
+
+const wedstrijdenKlaar = Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f => fetch(f).then(r => r.ok ? r.json() : [])))
   .then(lijsten => {
     events = lijsten.flat().sort((a, b) => new Date(a.start) - new Date(b.start));
     teken();
     setInterval(teken, MINUUT); // zo schuift de nu-streep mee
     document.addEventListener("visibilitychange", () => { if (!document.hidden) teken(); });
-  })
-  // Pas als de wedstrijden er staan: daarvoor staat de knop nog bovenaan en zou je de animatie missen.
-  // "finally" = ook als het laden mislukt, anders bleef de knop onzichtbaar
-  .finally(() => toonBijScrollen(document.getElementById("meldingen")));
+  });
 
 // Geeft een vak de class "in-beeld" zodra je er naartoe scrolt (zie "Animaties" in style.css)
 function toonBijScrollen(vak) {
@@ -258,4 +257,13 @@ function toonBijScrollen(vak) {
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(fout => console.warn("Service worker niet gestart:", fout));
 }
-startMeldingen(document.getElementById("meldingen")).catch(fout => console.warn("Meldingen niet gestart:", fout));
+const meldingenKlaar = startMeldingen(meldingenVak).catch(fout => console.warn("Meldingen niet gestart:", fout));
+
+// De animatie wacht op twee dingen: de wedstrijden (daarvoor staat de knop nog bovenaan) en of
+// meldingen al aan staan (anders komt de testknop later dan de andere knop). Op dat laatste wachten
+// we hooguit een seconde. "allSettled" = ook doorgaan als het laden mislukt, anders bleef de knop onzichtbaar.
+const hooguit = new Promise(klaar => setTimeout(klaar, 1000));
+Promise.allSettled([wedstrijdenKlaar, Promise.race([meldingenKlaar, hooguit])]).then(() => {
+  toonBijScrollen(meldingenVak);
+  toonBijScrollen(document.querySelector("footer"));
+});
