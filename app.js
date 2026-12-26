@@ -239,7 +239,20 @@ Promise.all(["data/matches.json", "data/fotmob.json", "data/manual.json"].map(f 
     teken();
     setInterval(teken, MINUUT); // zo schuift de nu-streep mee
     document.addEventListener("visibilitychange", () => { if (!document.hidden) teken(); });
-  });
+  })
+  // Pas als de wedstrijden er staan: daarvoor staat de knop nog bovenaan en zou je de animatie missen.
+  // "finally" = ook als het laden mislukt, anders bleef de knop onzichtbaar
+  .finally(() => toonBijScrollen(document.getElementById("meldingen")));
+
+// Geeft een vak de class "in-beeld" zodra je er naartoe scrolt (zie "Animaties" in style.css)
+function toonBijScrollen(vak) {
+  const kijker = new IntersectionObserver(standen => {
+    if (!standen.at(-1).isIntersecting) return;
+    vak.classList.add("in-beeld");
+    kijker.disconnect(); // één keer is genoeg
+  }, { threshold: .3 });
+  kijker.observe(vak);
+}
 
 // ---------- Installeerbaar: service worker aanzetten (zie sw.js) ----------
 if ("serviceWorker" in navigator) {

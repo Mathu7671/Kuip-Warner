@@ -94,6 +94,15 @@ footer { padding: .5rem 1rem 1.75rem; text-align: center; font-size: .8rem; colo
 .kaart { animation: verschijn .45s ease-out both; animation-delay: calc(min(var(--nr, 0), 10) * 60ms); }
 @keyframes verschijn { from { opacity: 0; transform: translateY(12px); } }
 
+/* Meldingen: tekst en knop komen na elkaar op zodra je er bent (in-beeld komt uit app.js).
+   De testknop verschijnt op dezelfde manier als je meldingen aanzet. */
+.meldingen:not(.in-beeld) > * { opacity: 0; }
+.meldingen.in-beeld > * { animation: verschijn .45s ease-out backwards; }
+.meldingen.in-beeld > button:not(.stil) { animation-delay: .15s; }
+/* De knop veert iets in als je erop drukt */
+.meldingen button { transition: scale .15s ease, opacity .2s ease; }
+.meldingen button:active { scale: .95; }
+
 /* Uitklappen: een rij van 0fr naar 1fr groeit vanzelf naar de juiste hoogte */
 .schuif { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; transition: grid-template-rows .32s ease, opacity .32s ease, visibility .32s; }
 .schuif > * { min-height: 0; overflow: hidden; }
