@@ -99,6 +99,10 @@ footer { padding: .5rem 1rem 1.75rem; text-align: center; font-size: .8rem; colo
 .meldingen:not(.in-beeld) > * { opacity: 0; }
 .meldingen.in-beeld > * { animation: verschijn .45s ease-out backwards; }
 .meldingen.in-beeld > button { animation-delay: .15s; }
+/* De regel helemaal onderaan komt als laatste */
+footer > span { display: inline-block; }
+footer:not(.in-beeld) > span { opacity: 0; }
+footer.in-beeld > span { animation: verschijn .45s .3s ease-out backwards; }
 /* De knop veert iets in als je erop drukt */
 .meldingen button { transition: scale .15s ease, opacity .2s ease; }
 .meldingen button:active { scale: .95; }

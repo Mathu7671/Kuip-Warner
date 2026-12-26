@@ -263,4 +263,7 @@ const meldingenKlaar = startMeldingen(meldingenVak).catch(fout => console.warn("
 // meldingen al aan staan (anders komt de testknop later dan de andere knop). Op dat laatste wachten
 // we hooguit een seconde. "allSettled" = ook doorgaan als het laden mislukt, anders bleef de knop onzichtbaar.
 const hooguit = new Promise(klaar => setTimeout(klaar, 1000));
-Promise.allSettled([wedstrijdenKlaar, Promise.race([meldingenKlaar, hooguit])]).then(() => toonBijScrollen(meldingenVak));
+Promise.allSettled([wedstrijdenKlaar, Promise.race([meldingenKlaar, hooguit])]).then(() => {
+  toonBijScrollen(meldingenVak);
+  toonBijScrollen(document.querySelector("footer"));
+});
