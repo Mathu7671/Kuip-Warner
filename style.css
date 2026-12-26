@@ -89,7 +89,48 @@ details.uit :is(.regel-tijd, .regel-onbekend)::after { transform: rotate(225deg)
 .meldingen button:disabled { opacity: .6; cursor: default; }
 footer { padding: .5rem 1rem 1.75rem; text-align: center; font-size: .8rem; color: var(--zacht); }
 
+/* Ronde i rechtsboven, in lijn met de rechterkant van de kaarten */
+body { position: relative; }
+.info-knop, .info { right: max(1rem, calc(50% - 284px)); }
+.info-knop { position: absolute; top: .85rem; width: 34px; height: 34px; padding: 0; border: 1.5px solid #fbf5ec99; border-radius: 50%; background: #fbf5ec1f; color: #fbf5ec; cursor: pointer; }
+.info-knop::after { content: ""; position: absolute; inset: -7px; } /* groter tikvlak dan je ziet */
+.info-knop svg { display: block; width: 22px; margin: auto; fill: currentColor; }
+.info-knop:focus-visible { outline: 2px solid #fbf5ec; outline-offset: 3px; }
+
+/* Infovenster */
+.info { position: fixed; top: var(--boven); left: auto; bottom: auto; margin: 0; padding: 0; width: min(400px, calc(100% - 2rem)); max-width: none; max-height: none; overflow: hidden; border: 1px solid var(--lijn); border-radius: 16px; background: var(--kaart); color: var(--inkt); box-shadow: 0 12px 40px #2a252240; }
+.info::backdrop { background: #2a252273; }
+.info-inhoud { max-height: calc(100vh - var(--boven) - 1rem); max-height: calc(100dvh - var(--boven) - 1rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem 1.15rem 1.2rem; font-size: .9rem; line-height: 1.45; }
+.info h2 { margin: 1.3rem 0 .35rem; font-size: 1.05rem; }
+.info-sluit + h2 { margin-top: 0; }
+.info p { margin: 0 0 .6rem; }
+.info p:last-child { margin: 0; color: var(--zacht); }
+.info-regels li { display: flex; gap: .6rem; padding: .25rem 0; }
+.info-regels .stip { margin-top: .3rem; }
+.info-regels b { display: block; font-weight: 600; }
+.info .info-voorbeeld { margin: .6rem 0; padding: .65rem .8rem; border-radius: 10px; background: color-mix(in srgb, var(--achtergrond) 45%, var(--kaart)); }
+/* Kruisje van twee streepjes; blijft staan als je in het venster scrolt */
+.info-sluit { position: sticky; top: 0; z-index: 1; float: right; width: 32px; height: 32px; margin: -.3rem -.35rem 0 .5rem; padding: 0; border: 0; border-radius: 50%; background: var(--achtergrond); cursor: pointer; }
+.info-sluit::before, .info-sluit::after { content: ""; position: absolute; top: 15px; left: 9px; width: 14px; height: 2px; border-radius: 1px; background: var(--inkt); rotate: 45deg; }
+.info-sluit::after { rotate: -45deg; }
+.info-sluit:focus-visible { outline: 2px solid var(--accent); }
+/* Op een telefoon scrolt de pagina erachter niet mee */
+@media (pointer: coarse) { html:has(.info[open]) { overflow: hidden; } }
+
 /* ---------- Animaties ---------- */
+/* Infovenster groeit uit de ronde i (die zit rechtsboven, net buiten het venster) en gaat er weer in terug.
+   @starting-style = hoe het eruitziet vlak voor het opengaat. Oudere browsers slaan de animatie over. */
+.info { transform-origin: calc(100% - 17px) -27px; opacity: 0; scale: .1; transition: scale .3s cubic-bezier(.2, .8, .3, 1), opacity .2s ease, display .3s allow-discrete, overlay .3s allow-discrete; }
+.info[open] { opacity: 1; scale: 1; }
+.info::backdrop { opacity: 0; transition: opacity .3s ease, display .3s allow-discrete, overlay .3s allow-discrete; }
+.info[open]::backdrop { opacity: 1; }
+@starting-style {
+  .info[open] { opacity: 0; scale: .1; }
+  .info[open]::backdrop { opacity: 0; }
+}
+.info-knop { transition: scale .15s ease; }
+.info-knop:active { scale: .92; }
+
 /* Kaarten verschijnen één voor één (--nr komt uit app.js) */
 .kaart { animation: verschijn .45s ease-out both; animation-delay: calc(min(var(--nr, 0), 10) * 60ms); }
 @keyframes verschijn { from { opacity: 0; transform: translateY(12px); } }
@@ -128,5 +169,5 @@ footer.in-beeld > span { animation: verschijn .45s .3s ease-out backwards; }
 
 /* "Minder beweging" aan op het apparaat? Dan staat alles meteen op zijn plek */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation: none !important; transition: none !important; }
+  *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
 }
