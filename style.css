@@ -120,12 +120,14 @@ body { position: relative; }
 /* ---------- Animaties ---------- */
 /* Infovenster groeit uit de ronde i (die zit rechtsboven, net buiten het venster) en gaat er weer in terug.
    @starting-style = hoe het eruitziet vlak voor het opengaat. Oudere browsers slaan de animatie over. */
-.info { transform-origin: calc(100% - 17px) -27px; opacity: 0; scale: .1; transition: scale .3s cubic-bezier(.2, .8, .3, 1), opacity .2s ease, display .3s allow-discrete, overlay .3s allow-discrete; }
-.info[open] { opacity: 1; scale: 1; }
-.info::backdrop { opacity: 0; transition: opacity .3s ease, display .3s allow-discrete, overlay .3s allow-discrete; }
+/* Sluiten: krimpt zichtbaar terug in de i en vervaagt pas op het laatst */
+.info { transform-origin: calc(100% - 17px) -27px; opacity: 0; scale: .04; transition: scale .4s cubic-bezier(.5, 0, .6, 1), opacity .1s .3s linear, display .4s allow-discrete, overlay .4s allow-discrete; }
+/* Openen: iets sneller, en meteen goed zichtbaar */
+.info[open] { opacity: 1; scale: 1; transition: scale .3s cubic-bezier(.2, .8, .3, 1), opacity .2s ease; }
+.info::backdrop { opacity: 0; transition: opacity .4s ease, display .4s allow-discrete, overlay .4s allow-discrete; }
 .info[open]::backdrop { opacity: 1; }
 @starting-style {
-  .info[open] { opacity: 0; scale: .1; }
+  .info[open] { opacity: 0; scale: .04; }
   .info[open]::backdrop { opacity: 0; }
 }
 .info-knop { transition: scale .15s ease; }
