@@ -120,11 +120,12 @@ body { position: relative; }
 /* ---------- Animaties ---------- */
 /* Infovenster groeit uit de ronde i (die zit rechtsboven, net buiten het venster) en gaat er weer in terug.
    @starting-style = hoe het eruitziet vlak voor het opengaat. Oudere browsers slaan de animatie over. */
-/* Sluiten: krimpt zichtbaar terug in de i en vervaagt pas op het laatst */
-.info { transform-origin: calc(100% - 17px) -27px; opacity: 0; scale: .04; transition: scale .4s cubic-bezier(.5, 0, .6, 1), opacity .1s .3s linear, display .4s allow-discrete, overlay .4s allow-discrete; }
-/* Openen: iets sneller, en meteen goed zichtbaar */
+/* Sluiten: precies het openen, maar dan achterstevoren. Verander je het openen, spiegel het dan hier:
+   cubic-bezier(a, b, c, d) wordt cubic-bezier(1-c, 1-d, 1-a, 1-b) */
+.info { transform-origin: calc(100% - 17px) -27px; opacity: 0; scale: .04; transition: scale .3s cubic-bezier(.7, 0, .8, .2), opacity .2s .1s cubic-bezier(.75, 0, .75, .9), display .3s allow-discrete, overlay .3s allow-discrete; }
+/* Openen */
 .info[open] { opacity: 1; scale: 1; transition: scale .3s cubic-bezier(.2, .8, .3, 1), opacity .2s ease; }
-.info::backdrop { opacity: 0; transition: opacity .4s ease, display .4s allow-discrete, overlay .4s allow-discrete; }
+.info::backdrop { opacity: 0; transition: opacity .3s ease-in-out, display .3s allow-discrete, overlay .3s allow-discrete; }
 .info[open]::backdrop { opacity: 1; }
 @starting-style {
   .info[open] { opacity: 0; scale: .04; }
