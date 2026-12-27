@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <button type="button" id="info-knop" class="info-knop" aria-label="Info over deze app" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="1.7"/><rect x="10.6" y="10" width="2.8" height="9" rx="1.4"/></svg>
+  </button>
   <header><h1>Kuip Warner</h1><p>Wanneer is het druk rond De Kuip?<br />
     Scroll naar beneden om meldingen aan te zetten.</p></header>
   <main>
@@ -25,6 +28,28 @@
     </section>
   </main>
   <footer><span>Gemaakt door Mathuvan Sinnarajah</span></footer>
+
+  <!-- Zwevend infovenster, gaat open met de ronde i rechtsboven (zie "Infovenster" in app.js) -->
+  <dialog id="info" class="info" aria-label="Info over deze app">
+    <div class="info-inhoud">
+      <button type="button" class="info-sluit" aria-label="Sluiten"></button>
+      <h2>Wat doet deze app?</h2>
+      <p>Kuip Warner laat zien wanneer het druk is op de weg rond De Kuip, zodat je die drukte kunt vermijden. Je ziet alle soorten wedstrijden en evenementen in De Kuip, bijvoorbeeld thuiswedstrijden van Feyenoord en wedstrijden van Oranje.</p>
+      <p>Onderaan de pagina kun je meldingen aanzetten. Dan krijg je vooraf een seintje.</p>
+
+      <h2>Hoe worden de tijden berekend?</h2>
+      <p>We beginnen bij de aanvangstijd. Die wordt elke nacht automatisch opgehaald. Daarna rekenen we met vaste regels:</p>
+      <!-- Deze regels horen bij blokken() in drukte.mjs: verander je daar iets, pas het hier ook aan -->
+      <ul class="info-regels">
+        <li><span class="stip rood"></span><span><b>Druk: aankomst</b>Vanaf 2 uur voor de aftrap.</span></li>
+        <li><span class="stip blauw"></span><span><b>Wedstrijd bezig</b>1 uur en 55 minuten: twee helften, de rust en blessuretijd.</span></li>
+        <li><span class="stip rood"></span><span><b>Druk: vertrek</b>Tot 1 uur na het einde.</span></li>
+        <li><span class="stip oranje"></span><span><b>Bijna over</b>Nog ongeveer 30 minuten, daarna is het weer rustig.</span></li>
+      </ul>
+      <p class="info-voorbeeld"><b>Voorbeeld:</b> bij een aftrap om 14:30 is het druk vanaf 12:30. De wedstrijd is rond 16:25 klaar en rond 17:55 is het weer rustig.</p>
+      <p>Het blijft een schatting. De app meet het verkeer niet, en een verlenging telt niet mee.</p>
+    </div>
+  </dialog>
   <script type="module" src="app.js"></script>
 </body>
 </html>

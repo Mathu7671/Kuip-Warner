@@ -253,6 +253,21 @@ function toonBijScrollen(vak) {
   kijker.observe(vak);
 }
 
+// ---------- Infovenster ----------
+// <dialog> is een venster van de browser zelf: Escape sluit het en de pagina erachter staat even stil.
+const infoKnop = document.getElementById("info-knop");
+const info = document.getElementById("info");
+infoKnop.addEventListener("click", () => {
+  // Net onder de knop, ook als er een stukje gescrold is
+  info.style.setProperty("--boven", `${Math.max(infoKnop.getBoundingClientRect().bottom, 0) + 10}px`);
+  info.showModal();
+  info.querySelector(".info-inhoud").scrollTop = 0;
+});
+info.addEventListener("click", klik => {
+  // Een tik naast het venster komt binnen op de <dialog> zelf, een tik erin op de inhoud
+  if (klik.target === info || klik.target.closest(".info-sluit")) info.close();
+});
+
 // ---------- Installeerbaar: service worker aanzetten (zie sw.js) ----------
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(fout => console.warn("Service worker niet gestart:", fout));
