@@ -10,6 +10,7 @@ header { background: var(--accent); color: #fbf5ec; padding: 1.1rem 1rem; }
 header h1, header p { max-width: 568px; margin: 0 auto; }
 header h1 { font-size: 1.4rem; letter-spacing: -.01em; }
 header p { margin-top: .15rem; font-size: .9rem; opacity: .85; }
+header .hint { font-size: .75rem; }
 main { max-width: 600px; margin: 0 auto; padding: 1rem; }
 main > h2 { margin: 1.75rem 0 .6rem; font-size: 1rem; color: var(--zacht); }
 ul { list-style: none; padding: 0; margin: 0; }
